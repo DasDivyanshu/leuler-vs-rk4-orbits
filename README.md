@@ -121,12 +121,12 @@ Step size dt = 0.001
 
 Circular orbit: start (1, 0), velocity (0, 1), one period
   Euler  energy error = 6.13e-03   angular momentum error = 6.19e-03
-  RK4    energy error = 4.44e-15   angular momentum error = 4.33e-15
+  RK4    energy error = 4.66e-15   angular momentum error = 4.77e-15
 
 Elliptical orbit: start (1, 0), velocity (0, 0.8)
   analytic period = 3.9616
   Euler  measured period = 4.0519 (2.28% off)   energy error at end = 2.57e-02
-  RK4    measured period = 3.9616 (0.00% off)   energy error at end = 6.64e-13
+  RK4    measured period = 3.9616 (0.00% off)   energy error at end = 6.58e-13
 
 Saved results/orbit.svg and results/energy_drift.svg
 ```
@@ -166,7 +166,7 @@ RK4    dt = 0.1     final-state error = 1.198003e-06
 RK4    dt = 0.05    final-state error = 8.095656e-08
 RK4    dt = 0.02    final-state error = 2.158823e-09
 RK4    dt = 0.01    final-state error = 1.366481e-10
-RK4    dt = 0.005   final-state error = 8.602279e-12
+RK4    dt = 0.005   final-state error = 8.602228e-12
 RK4    fitted convergence order = 3.956
 
 Saved results/convergence.svg
