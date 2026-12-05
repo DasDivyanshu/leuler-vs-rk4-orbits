@@ -34,6 +34,16 @@ E=\frac{1}{2}(v_x^2+v_y^2)-\frac{1}{r},
 L=xv_y-yv_x.
 \]
 
+The model follows directly from Newton's law of gravitation. For a particle of mass `m` at position vector `r`, the force from the central mass is
+
+\\[
+\\mathbf{F}=-\\frac{GMm}{r^3}\\mathbf{r}.
+\\]
+
+Dividing by `m` gives the acceleration. Choosing units with `GM=1` produces the equations above.
+
+The conservation statements can also be checked from the equations. The torque about the origin is zero because the force is radial, so `dL/dt = x a_y - y a_x = 0`. For the specific energy, `dE/dt = v · a + (dr/dt)/r^2 = 0`; the kinetic- and potential-energy derivatives cancel. These are properties of the continuous model; a numerical integrator only approximates that motion.
+
 For this ideal model, both quantities are conserved by the continuous equations of motion. A numerical method introduces discretization error, so their computed values can drift.
 
 For a circular orbit of radius `r`, the circular speed is `v = sqrt(1/r)`. For an elliptical orbit with semi-major axis `a`, Kepler's period is `T = 2 pi a^(3/2)` in these units.
@@ -168,16 +178,16 @@ The measured slopes, approximately 0.94 for Euler and 3.96 for RK4, are close to
 
 ## Tests
 
-Run `python test_orbit.py`. The six checks cover:
+Run `python test_orbit.py`. The eight checks cover:
 
 1. Acceleration at two known positions.
 2. Radius stability for a circular RK4 orbit.
 3. Energy conservation over five circular periods.
 4. Angular-momentum conservation over five circular periods.
 5. Larger energy drift for Euler than RK4 over one circular period.
-6. Agreement between the two one-step methods for a very small time step.
+6. Agreement between the two one-step methods for a very small time step.\n7. Rejection of the singular state at the central mass.\n8. Rejection of zero or negative integration step sizes.
 
-All six checks passed in the validation run used to prepare this repository.
+All eight checks passed in the validation run used to prepare this repository.
 
 ## Assumptions and limitations
 
