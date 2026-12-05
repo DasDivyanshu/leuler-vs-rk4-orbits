@@ -200,4 +200,4 @@ All eight checks passed in the validation run used to prepare this repository.
 
 ## Reproducibility note
 
-The printed values above are included as a reference for checking a local run. Small differences can occur across numerical-library or platform versions. The figures are generated directly by the scripts rather than being manually edited.
+The printed values above are included as a reference for checking a local run. Small differences can occur across numerical-library or platform versions. Running the scripts recreates the figures locally; the committed SVGs are vector versions of the same plotted simulation data.
