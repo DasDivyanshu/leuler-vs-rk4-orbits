@@ -1,7 +1,7 @@
-"""Error vs. step size: python convergence.py
+"""Measure global integration error as the time step is reduced.
 
-Runs the same elliptical orbit for the same total time at several step sizes and
-fits a straight line to log(error) vs log(dt) for each method.
+Run with: python convergence.py
+The final state from each method is compared with a fine-step RK4 reference.
 """
 import os
 import numpy as np
@@ -9,47 +9,52 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from orbit import energy
 from integrators import euler_step, rk4_step
 
-STATE0 = np.array([1.0, 0.0, 0.0, 0.8])     # elliptical orbit
-T_END = 2.0 * 3.9616                         # about two periods of that orbit
-# Each method gets step sizes in its own useful range: Euler needs small steps
-# to leave the regime where its error is huge, and RK4's error at very small
-# steps drops to rounding level (~1e-15), which would flatten the fit.
-METHODS = {
-    "Euler": (euler_step, [0.004, 0.002, 0.001, 0.0005, 0.00025]),
-    "RK4": (rk4_step, [0.1, 0.05, 0.02, 0.01, 0.005]),
-}
+INITIAL_STATE = np.array([1.0, 0.0, 0.0, 0.8])
+TOTAL_TIME = 1.0
+STEP_SIZES = [0.1, 0.05, 0.02, 0.01, 0.005]
+REFERENCE_STEP = 1e-5
+METHODS = {"Euler": euler_step, "RK4": rk4_step}
 
 
-def final_energy_error(step, dt):
-    state = STATE0.copy()
-    n = int(round(T_END / dt))
-    for _ in range(n):
+def integrate(step, initial_state, dt, total_time):
+    """Integrate to total_time, requiring an integer number of fixed steps."""
+    number_of_steps = round(total_time / dt)
+    if not np.isclose(number_of_steps * dt, total_time):
+        raise ValueError("total_time must be an integer multiple of dt")
+    state = initial_state.copy()
+    for _ in range(number_of_steps):
         state = step(state, dt)
-    return abs(energy(state) - energy(STATE0))
+    return state
 
 
 def main():
     os.makedirs("results", exist_ok=True)
-    print(f"Convergence study: elliptical orbit, total time = {T_END:.4f}\n")
-    fig, ax = plt.subplots(figsize=(6, 4.5))
-    for name, (step, dts) in METHODS.items():
-        errors = [final_energy_error(step, dt) for dt in dts]
-        slope, _ = np.polyfit(np.log(dts), np.log(errors), 1)
-        print(f"{name}:")
-        for dt, err in zip(dts, errors):
-            print(f"  dt = {dt:<6}  energy error = {err:.3e}")
-        print(f"  fitted slope = {slope:.2f}\n")
-        ax.loglog(dts, errors, "o-", label=f"{name} (slope {slope:.2f})")
-    ax.set_xlabel("step size dt (time units, GM = 1)")
-    ax.set_ylabel("final energy error |E - E0|")
-    ax.set_title("Energy error vs step size")
-    ax.legend()
-    ax.grid(True, which="both", alpha=0.3)
-    fig.savefig("results/convergence.png", dpi=150, bbox_inches="tight")
-    plt.close(fig)
+    reference = integrate(rk4_step, INITIAL_STATE, REFERENCE_STEP, TOTAL_TIME)
+    print(f"Convergence study: elliptical-orbit state after t = {TOTAL_TIME:g}")
+    print(f"Reference: RK4 with dt = {REFERENCE_STEP:g}\n")
+
+    figure, axis = plt.subplots(figsize=(6.5, 4.5))
+    for name, step in METHODS.items():
+        errors = []
+        for dt in STEP_SIZES:
+            final_state = integrate(step, INITIAL_STATE, dt, TOTAL_TIME)
+            error = np.linalg.norm(final_state - reference)
+            errors.append(error)
+            print(f"{name:5s}  dt = {dt:<6g}  final-state error = {error:.6e}")
+        slope, _ = np.polyfit(np.log(STEP_SIZES), np.log(errors), 1)
+        print(f"{name:5s}  fitted convergence order = {slope:.3f}\n")
+        axis.loglog(STEP_SIZES, errors, "o-", label=f"{name} (slope {slope:.2f})")
+
+    axis.set_xlabel("step size dt (time units, GM = 1)")
+    axis.set_ylabel("final-state error (Euclidean norm)")
+    axis.set_title("Global error vs. step size")
+    axis.grid(True, which="both", alpha=0.3)
+    axis.legend()
+    figure.tight_layout()
+    figure.savefig("results/convergence.png", dpi=180, bbox_inches="tight")
+    plt.close(figure)
     print("Saved results/convergence.png")
 
 
