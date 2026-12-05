@@ -53,9 +53,9 @@ def main():
     axis.grid(True, which="both", alpha=0.3)
     axis.legend()
     figure.tight_layout()
-    figure.savefig("results/convergence.png", dpi=180, bbox_inches="tight")
+    figure.savefig("results/convergence.svg", format="svg", bbox_inches="tight")
     plt.close(figure)
-    print("Saved results/convergence.png")
+    print("Saved results/convergence.svg")
 
 
 if __name__ == "__main__":
