@@ -17,6 +17,27 @@ def test_acceleration_at_known_points():
     assert np.allclose(at_two, [0.0, -0.25])
 
 
+def test_singular_origin_is_rejected():
+    for function in (derivatives, energy):
+        try:
+            function(np.zeros(4))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"{function.__name__} should reject r = 0")
+
+
+def test_integrators_reject_nonpositive_step_sizes():
+    for step in (euler_step, rk4_step):
+        for dt in (0.0, -0.1):
+            try:
+                step(CIRCULAR, dt)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"{step.__name__} should reject dt = {dt}")
+
+
 def test_circular_radius_rk4():
     state = CIRCULAR.copy()
     for _ in range(ONE_PERIOD):
